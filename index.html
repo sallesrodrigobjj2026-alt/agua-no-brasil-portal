@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Portal informativo com dados atualizados sobre crise hídrica, segurança da água, saneamento e soluções em Taubaté e no Brasil, com fontes oficiais.">
+  <title>Água no Brasil: Crise, Acesso e Futuro</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="assets/img/hero-agua.jpg">
+  <link rel="stylesheet" href="assets/css/style.css">
+
+  <meta name="theme-color" content="#0B192C">
+
+  <!-- Estilo mínimo embutido: mesmo que o style.css não carregue, a tela não fica branca -->
+  <style>
+    html { background: #0B192C; }
+    body { color: #F8FAFC; font-family: -apple-system, 'Segoe UI', Arial, sans-serif; }
+    #diagnostico { display: none; margin: 16px; padding: 16px 18px; background: #1E3E62; border-left: 4px solid #D9534F; border-radius: 3px; line-height: 1.5; font-size: 15px; }
+    #diagnostico h2 { font-size: 17px; margin: 0 0 8px; color: #FFCF96; }
+    #diagnostico ul { margin: 8px 0 10px 20px; overflow-wrap: anywhere; }
+    #diagnostico small { color: #94A3B8; display: block; margin-top: 8px; overflow-wrap: anywhere; }
+  </style>
+
+  <!-- Diagnóstico: fica aqui dentro do index.html de propósito, para funcionar mesmo se os outros arquivos falharem -->
+  <script>
+    (function () {
+      var falhas = [];
+      function registrar(msg) {
+        if (falhas.indexOf(msg) === -1) { falhas.push(msg); desenhar(); }
+      }
+      function nomeCurto(url) { return String(url || '').split('?')[0].split('/').slice(-3).join('/'); }
+      function desenhar() {
+        var box = document.getElementById('diagnostico');
+        if (!box) { return document.addEventListener('DOMContentLoaded', desenhar); }
+        var mostradas = falhas.slice(0, 4);
+        var itens = mostradas.map(function (f) { return '<li>' + f.replace(/</g, '&lt;') + '</li>'; }).join('');
+        if (falhas.length > mostradas.length) { itens += '<li>e mais ' + (falhas.length - mostradas.length) + ' problema(s) do mesmo tipo</li>'; }
+        box.innerHTML =
+          '<h2>Não foi possível carregar o portal por completo</h2>' +
+          '<ul>' + itens + '</ul>' +
+          '<p><strong>Como resolver:</strong> extraia a pasta inteira do .zip e abra o <em>index.html</em> de dentro dela. ' +
+          'Não abra o arquivo direto de dentro do zip, do WhatsApp ou da pré-visualização do Drive: ' +
+          'as pastas <em>assets</em> e <em>videos</em> precisam estar ao lado do index.html.</p>' +
+          '<small>Navegador: ' + navigator.userAgent.replace(/</g, '&lt;') + '<br>Endereço: ' + location.href.replace(/</g, '&lt;') + '</small>';
+        box.style.display = 'block';
+      }
+
+      // Arquivos .js/.css que não carregaram e erros de JavaScript
+      window.addEventListener('error', function (e) {
+        var t = e.target;
+        if (t && t.tagName && (t.tagName === 'SCRIPT' || t.tagName === 'LINK')) {
+          var url = t.src || t.href || '';
+          if (/fonts\.(googleapis|gstatic)\.com/.test(url)) { return; } // fonte externa: não impede o site de funcionar
+          registrar('Arquivo não carregou: ' + nomeCurto(url));
+        } else if (!t || t === window) {
+          registrar('Erro de JavaScript: ' + e.message + ' (' + nomeCurto(e.filename) + ':' + e.lineno + ')');
+        }
+      }, true);
+      window.addEventListener('unhandledrejection', function (e) {
+        registrar('Erro de JavaScript: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
+      });
+
+      // Depois de tudo carregar, confere se o conteúdo realmente foi montado
+      window.addEventListener('load', function () {
+        setTimeout(function () {
+          if (!window.Portal || !window.Portal.montado) { registrar('O conteúdo da página não foi montado.'); }
+        }, 800);
+      });
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- Aparece sozinho só se algo der errado (lista os arquivos/erros) -->
+  <div id="diagnostico" role="alert"></div>
+
+  <!-- ESTRUTURA DA PÁGINA: cada div abaixo é preenchida pelo seu arquivo JS -->
+
+  <!-- Cabeçalho fixo, menu e barra de progresso → components/header.js -->
+  <div id="componente-header"></div>
+
+  <!-- Abertura → components/hero.js -->
+  <div id="componente-hero"></div>
+
+  <!-- Conteúdo principal: todas as seções na mesma página -->
+  <main class="container" id="conteudo">
+
+    <!-- Seção 0: Panorama em números → assets/js/sections/00-numeros.js -->
+    <div id="div-page-numeros" class="page-view-wrapper"></div>
+
+    <!-- Seção 1: Água estratégica → assets/js/sections/01-estrategica.js -->
+    <div id="div-page-estrategica" class="page-view-wrapper"></div>
+
+    <!-- Seção 2: Disponibilidade → assets/js/sections/02-disponibilidade.js -->
+    <div id="div-page-disponibilidade" class="page-view-wrapper"></div>
+
+    <!-- Seção 3: Escassez e vídeos → assets/js/sections/03-escassez.js -->
+    <div id="div-page-escassez" class="page-view-wrapper"></div>
+
+    <!-- Seção 4: Saneamento → assets/js/sections/04-saneamento.js -->
+    <div id="div-page-saneamento" class="page-view-wrapper"></div>
+
+    <!-- Seção 5: Poluição → assets/js/sections/05-poluicao.js -->
+    <div id="div-page-poluicao" class="page-view-wrapper"></div>
+
+    <!-- Seção 6: Consumo → assets/js/sections/06-consumo.js -->
+    <div id="div-page-consumo" class="page-view-wrapper"></div>
+
+    <!-- Seção 7: Secas e enchentes → assets/js/sections/07-extremos.js -->
+    <div id="div-page-extremos" class="page-view-wrapper"></div>
+
+    <!-- Seção 8: Desigualdade → assets/js/sections/08-desigualdade.js -->
+    <div id="div-page-desigualdade" class="page-view-wrapper"></div>
+
+    <!-- Seção 9: Soluções & Taubaté → assets/js/sections/09-solucoes.js -->
+    <div id="div-page-solucoes" class="page-view-wrapper"></div>
+
+    <!-- Seção 10: Fontes e referências → assets/js/sections/10-fontes.js (sempre a última) -->
+    <div id="div-page-fontes" class="page-view-wrapper"></div>
+
+  </main>
+
+  <!-- Rodapé → components/footer.js -->
+  <div id="componente-footer"></div>
+
+  <noscript><p style="padding:24px;color:#fff">Ative o JavaScript para visualizar o portal.</p></noscript>
+
+  <!-- 1. Núcleo e dados -->
+  <script src="assets/js/core/portal.js"></script>
+  <script src="assets/js/core/graficos.js"></script>
+  <script src="assets/js/data/fontes.js"></script>
+  <script src="assets/js/data/regioes.js"></script>
+
+  <!-- 2. Componentes -->
+  <script src="assets/js/components/header.js"></script>
+  <script src="assets/js/components/hero.js"></script>
+  <script src="assets/js/components/footer.js"></script>
+
+  <!-- 3. Seções (uma por arquivo) -->
+  <script src="assets/js/sections/00-numeros.js"></script>
+  <script src="assets/js/sections/01-estrategica.js"></script>
+  <script src="assets/js/sections/02-disponibilidade.js"></script>
+  <script src="assets/js/sections/03-escassez.js"></script>
+  <script src="assets/js/sections/04-saneamento.js"></script>
+  <script src="assets/js/sections/05-poluicao.js"></script>
+  <script src="assets/js/sections/06-consumo.js"></script>
+  <script src="assets/js/sections/07-extremos.js"></script>
+  <script src="assets/js/sections/08-desigualdade.js"></script>
+  <script src="assets/js/sections/09-solucoes.js"></script>
+  <script src="assets/js/sections/10-fontes.js"></script>
+
+  <!-- 4. Funcionalidades interativas -->
+  <script src="assets/js/features/regioes.js"></script>
+  <script src="assets/js/features/simulador-consumo.js"></script>
+  <script src="assets/js/features/simulador-chuva.js"></script>
+  <script src="assets/js/features/progresso.js"></script>
+  <script src="assets/js/features/navegacao.js"></script>
+  <script src="assets/js/features/animacao.js"></script>
+
+  <!-- 5. Inicialização -->
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
